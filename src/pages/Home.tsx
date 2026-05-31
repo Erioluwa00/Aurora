@@ -1,0 +1,381 @@
+import React, { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import styles from "./Home.module.css";
+import gsap from "gsap";
+import { ArrowRight, Star, Heart, ShoppingBag, Eye } from "lucide-react";
+import { useProductsList } from "../hooks/useProducts";
+import { useCartStore } from "../store/useCartStore";
+
+export const Home: React.FC = () => {
+  const { data: products } = useProductsList();
+  const addToCart = useCartStore((state) => state.addToCart);
+  const addToWishlist = useCartStore((state) => state.addToWishlist);
+  const isInWishlist = useCartStore((state) => state.isInWishlist);
+  const removeFromWishlist = useCartStore((state) => state.removeFromWishlist);
+
+  const heroRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const modelRef = useRef<HTMLDivElement>(null);
+  
+  // States for interactive elements
+  const [activeTestimonial, setActiveTestimonial] = useState(0);
+
+  // Parallax / Mouse effect on Hero
+  useEffect(() => {
+    const hero = heroRef.current;
+    if (!hero) return;
+
+    const handleMouseMove = (e: MouseEvent) => {
+      const { clientX, clientY } = e;
+      const moveX = (clientX - window.innerWidth / 2) * 0.02;
+      const moveY = (clientY - window.innerHeight / 2) * 0.02;
+
+      gsap.to(modelRef.current, {
+        x: moveX * 1.5,
+        y: moveY * 1.5,
+        duration: 0.8,
+        ease: "power2.out",
+      });
+
+      gsap.to(titleRef.current, {
+        x: -moveX * 0.8,
+        y: -moveY * 0.8,
+        duration: 0.8,
+        ease: "power2.out",
+      });
+    };
+
+    hero.addEventListener("mousemove", handleMouseMove);
+
+    // Initial load animation for page elements
+    gsap.fromTo(
+      `.${styles.collectionCard}`,
+      { y: 50, opacity: 0 },
+      {
+        y: 0,
+        opacity: 1,
+        duration: 1,
+        stagger: 0.2,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: `.${styles.collectionsSection}`,
+          start: "top 80%",
+        },
+      }
+    );
+
+    return () => {
+      hero.removeEventListener("mousemove", handleMouseMove);
+    };
+  }, []);
+
+  const featuredCollections = [
+    {
+      name: "RINGS",
+      slug: "rings",
+      image: "https://images.unsplash.com/photo-1605100804763-247f67b3557e?q=80&w=600",
+      tagline: "ELEGANT STATEMENTS",
+    },
+    {
+      name: "NECKLACES",
+      slug: "necklaces",
+      image: "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?q=80&w=600",
+      tagline: "CURATED DROPLETS",
+    },
+    {
+      name: "EARRINGS",
+      slug: "earrings",
+      image: "https://images.unsplash.com/photo-1635767798638-3e25273a8236?q=80&w=600",
+      tagline: "RADIANT CASCADES",
+    },
+    {
+      name: "BRACELETS",
+      slug: "bracelets",
+      image: "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?q=80&w=600",
+      tagline: "GOLDEN WRAPS",
+    },
+  ];
+
+  const testimonials = [
+    {
+      quote: "The quality of the diamond is breathtaking. Aurora's craftsmanship rivals the finest legacy brands in Paris. It feels like wearing high art.",
+      author: "Adola O.",
+      rating: 5,
+    },
+    {
+      quote: "My custom serpent bangle is a masterpiece. The customer support on WhatsApp made the ordering experience extremely personalized and smooth.",
+      author: "Chinyere K.",
+      rating: 5,
+    },
+    {
+      quote: "I bought the Maison Royal Emerald Set for our anniversary. The design is absolutely premium, and the weight of the platinum feels solid and luxurious.",
+      author: "Tunde A.",
+      rating: 5,
+    },
+  ];
+
+  const toggleWishlist = (product: any) => {
+    if (isInWishlist(product._id)) {
+      removeFromWishlist(product._id);
+    } else {
+      addToWishlist({
+        id: product._id,
+        name: product.name,
+        slug: product.slug,
+        price: product.price,
+        image: product.images[0],
+      });
+    }
+  };
+
+  const handleCartClick = (product: any) => {
+    addToCart({
+      id: product._id,
+      name: product.name,
+      slug: product.slug,
+      price: product.price,
+      image: product.images[0],
+      material: product.material,
+      stone: product.stone,
+    });
+  };
+
+  return (
+    <div className={styles.homeContainer}>
+      {/* 1. HERO SECTION */}
+      <section ref={heroRef} className={styles.heroSection}>
+        <div className={styles.heroBgTitle} ref={titleRef}>
+          AURORA
+        </div>
+        <div className={styles.heroGrid}>
+          <div className={styles.heroTextContainer}>
+            <p className={styles.heroSubtitle}>MAISON DE HAUTE JOAILLERIE</p>
+            <h2 className={styles.heroTitle}>
+              Eternal Sparkle,<br />Bespoke Heritage.
+            </h2>
+            <p className={styles.heroDesc}>
+              Explore our curated selection of conflict-free diamonds and hand-refined solid gold jewelry designed for the modern connoisseur.
+            </p>
+            <Link to="/shop" className="luxury-btn luxury-btn-gold">
+              EXPLORE COLLECTION <ArrowRight size={14} style={{ marginLeft: "8px" }} />
+            </Link>
+          </div>
+
+          <div className={styles.heroImageContainer}>
+            <div className={styles.modelImageWrapper} ref={modelRef}>
+              <img
+                src="https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?q=80&w=700"
+                alt="Model wearing luxury jewelry"
+                className={styles.modelImg}
+              />
+              <div className={styles.productBadge}>
+                <span className={styles.badgeLine} />
+                <div>
+                  <p className={styles.badgeLabel}>FEATURED</p>
+                  <p className={styles.badgeVal}>2.0CT SOLITAIRE</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. FEATURED CATEGORIES SECTION */}
+      <section className={styles.collectionsSection}>
+        <div className="container">
+          <p className={styles.sectionSubtitle}>CURATED SPACES</p>
+          <h3 className={styles.sectionTitle}>Featured Collections</h3>
+          
+          <div className={styles.collectionsGrid}>
+            {featuredCollections.map((col) => (
+              <Link
+                key={col.slug}
+                to={`/shop?category=${col.slug}`}
+                className={styles.collectionCard}
+              >
+                <div className={styles.collectionImageWrapper}>
+                  <img src={col.image} alt={col.name} className={styles.collectionImg} />
+                  <div className={styles.collectionOverlay}>
+                    <p className={styles.cardTagline}>{col.tagline}</p>
+                    <h4 className={styles.cardName}>{col.name}</h4>
+                    <span className={styles.shopBtn}>
+                      VIEW PIECES <ArrowRight size={12} />
+                    </span>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 3. NEW ARRIVALS */}
+      <section className={styles.arrivalsSection}>
+        <div className="container">
+          <div className={styles.sectionHeader}>
+            <div>
+              <p className={styles.sectionSubtitle}>LATEST CREATIONS</p>
+              <h3 className={styles.sectionTitle}>The New Arrivals</h3>
+            </div>
+            <Link to="/shop" className={styles.viewAllLink}>
+              VIEW ALL CREATIONS <ArrowRight size={14} />
+            </Link>
+          </div>
+
+          <div className={styles.arrivalsSlider}>
+            {products?.filter(p => p.newArrival).slice(0, 4).map((product) => (
+              <div key={product._id} className={styles.productCard}>
+                <div className={styles.productImgWrapper}>
+                  <img src={product.images[0]} alt={product.name} className={styles.productImg} />
+                  <div className={styles.productActionOverlay}>
+                    <button
+                      className={styles.actionIconBtn}
+                      onClick={() => toggleWishlist(product)}
+                      title="Add to Wishlist"
+                    >
+                      <Heart
+                        size={16}
+                        fill={isInWishlist(product._id) ? "var(--gold)" : "none"}
+                        color={isInWishlist(product._id) ? "var(--gold)" : "#fff"}
+                      />
+                    </button>
+                    <Link to={`/shop/${product.slug}`} className={styles.actionIconBtn} title="View Details">
+                      <Eye size={16} color="#fff" />
+                    </Link>
+                    <button
+                      className={styles.actionIconBtn}
+                      onClick={() => handleCartClick(product)}
+                      title="Add to Cart"
+                    >
+                      <ShoppingBag size={16} color="#fff" />
+                    </button>
+                  </div>
+                </div>
+                <div className={styles.productDetails}>
+                  <h4 className={styles.productName}>{product.name}</h4>
+                  <p className={styles.productMeta}>{product.material}</p>
+                  <p className={styles.productPrice}>₦{product.price.toLocaleString()}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 4. BRAND STORY / CRAFTSMANSHIP */}
+      <section className={styles.craftsmanshipSection}>
+        <div className="container">
+          <div className={styles.craftsmanshipGrid}>
+            <div className={styles.craftsmanshipImgCol}>
+              <div className={styles.craftsmanshipImgWrapper}>
+                <img
+                  src="https://images.unsplash.com/photo-1573408301185-9146fe634ad0?q=80&w=600"
+                  alt="Fine jewelry crafting process"
+                  className={styles.craftImg}
+                />
+              </div>
+            </div>
+            <div className={styles.craftsmanshipTextCol}>
+              <p className={styles.sectionSubtitle}>MAISON VALUES</p>
+              <h3 className={styles.sectionTitle}>The Art of Fine Craftsmanship</h3>
+              <p className={styles.storyText}>
+                Every design at Aurora is conceived as a work of wearable sculpture. Our master goldsmiths work with conflict-free stones and eco-certified refined gold, blending centuries-old filigree and micro-pavé techniques with cutting-edge 3D model calibrations.
+              </p>
+              <p className={styles.storyText}>
+                We select only diamonds with VVS1 clarity or higher, ensuring the dispersion of light is optimized to project unparalleled fiery brilliance.
+              </p>
+              <Link to="/about" className="luxury-btn">
+                OUR HERITAGE
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. TESTIMONIALS */}
+      <section className={styles.testimonialsSection}>
+        <div className="container">
+          <div className={styles.testimonialsWrapper}>
+            <p className={styles.sectionSubtitle} style={{ textAlign: "center" }}>CLIENT DIALOGUES</p>
+            <h3 className={styles.sectionTitle} style={{ textAlign: "center", marginBottom: "40px" }}>
+              Echoes of Luxury
+            </h3>
+
+            <div className={styles.testimonialQuote}>
+              <p>"{testimonials[activeTestimonial].quote}"</p>
+              <div className={styles.authorMeta}>
+                <span className={styles.authorName}>{testimonials[activeTestimonial].author}</span>
+                <span className={styles.divider}>|</span>
+                <div className={styles.stars}>
+                  {Array.from({ length: testimonials[activeTestimonial].rating }).map((_, i) => (
+                    <Star key={i} size={12} fill="var(--gold)" color="var(--gold)" />
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className={styles.testimonialDots}>
+              {testimonials.map((_, i) => (
+                <button
+                  key={i}
+                  className={`${styles.dotBtn} ${activeTestimonial === i ? styles.activeDot : ""}`}
+                  onClick={() => setActiveTestimonial(i)}
+                  aria-label={`View testimonial ${i + 1}`}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 6. INSTAGRAM lifestyle LIGHTBOX GALLERY */}
+      <section className={styles.instagramSection}>
+        <div className="container">
+          <p className={styles.sectionSubtitle} style={{ textAlign: "center" }}>LIFESTYLE VISIONS</p>
+          <h3 className={styles.sectionTitle} style={{ textAlign: "center", marginBottom: "48px" }}>
+            The Maison on Instagram
+          </h3>
+          
+          <div className={styles.instagramGrid}>
+            {[
+              "https://images.unsplash.com/photo-1573408301185-9146fe634ad0?q=80&w=400",
+              "https://images.unsplash.com/photo-1602751584552-8ba73aad10e1?q=80&w=400",
+              "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?q=80&w=400",
+              "https://images.unsplash.com/photo-1635767798638-3e25273a8236?q=80&w=400",
+            ].map((imgUrl, i) => (
+              <div key={i} className={styles.instagramCard}>
+                <img src={imgUrl} alt={`Maison lifestyle image ${i + 1}`} />
+                <div className={styles.instagramHover}>
+                  <p>@AURORA.FINEJEWELRY</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 7. NEWSLETTER */}
+      <section className={styles.newsletterSection}>
+        <div className="container">
+          <div className={styles.newsletterCard}>
+            <p className={styles.newsletterSubtitle}>JOIN THE CLUB</p>
+            <h3 className={styles.newsletterTitle}>Maison Private Invitation</h3>
+            <p className={styles.newsletterDesc}>
+              Subscribe to obtain immediate notifications of private previews, bespoke drops, and custom design slots.
+            </p>
+            <form className={styles.newsletterForm} onSubmit={(e) => e.preventDefault()}>
+              <input
+                type="email"
+                placeholder="YOUR EMAIL ADDRESS"
+                className={styles.newsletterInput}
+              />
+              <button type="submit" className="luxury-btn luxury-btn-gold">
+                SUBSCRIBE
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+};

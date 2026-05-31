@@ -1,0 +1,13 @@
+/* Main App CSS resets */
+.app-container {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+.main-content {
+  flex-grow: 1;
+  padding-top: 90px; /* Offset for fixed Navbar */
+}

@@ -1,0 +1,130 @@
+.preloaderContainer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: var(--bg-primary);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 10000;
+  overflow: hidden;
+}
+
+.sparkleContainer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.sparkle {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: var(--gold);
+  border-radius: 50%;
+  opacity: 0;
+  box-shadow: 0 0 10px 1px var(--gold);
+  animation: shine 2.5s infinite ease-in-out;
+}
+
+@keyframes shine {
+  0%, 100% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.5);
+  }
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 90%;
+  max-width: 600px;
+  position: relative;
+  z-index: 2;
+}
+
+.logoWrapper {
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.logo {
+  font-size: 72px;
+  font-weight: 300;
+  letter-spacing: 0.25em;
+  display: flex;
+  margin: 0;
+  padding-left: 0.25em; /* Compensate for letter spacing */
+}
+
+.letter {
+  display: inline-block;
+}
+
+.line {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  width: 0%;
+  margin-bottom: 24px;
+}
+
+.slogan {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  letter-spacing: 0.35em;
+  color: var(--text-secondary);
+  opacity: 0;
+  margin-bottom: 32px;
+  font-weight: 400;
+  text-align: center;
+}
+
+.itemsList {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  color: var(--text-muted);
+}
+
+.item {
+  text-transform: uppercase;
+}
+
+.dot {
+  color: var(--gold-hover);
+  opacity: 0.5;
+}
+
+@media (max-width: 768px) {
+  .logo {
+    font-size: 44px;
+  }
+  
+  .slogan {
+    font-size: 9px;
+    letter-spacing: 0.25em;
+  }
+
+  .itemsList {
+    flex-direction: column;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .dot {
+    display: none;
+  }
+}

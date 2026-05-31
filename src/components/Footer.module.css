@@ -1,0 +1,189 @@
+.footer {
+  background-color: var(--bg-secondary);
+  border-top: 1px solid var(--border-color);
+  padding: 80px 0 0;
+  margin-top: auto;
+}
+
+.container {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 2fr;
+  gap: 60px;
+  padding-bottom: 60px;
+}
+
+.brandCol {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.logo {
+  font-family: var(--font-serif);
+  font-size: 28px;
+  font-weight: 400;
+  letter-spacing: 0.3em;
+  color: var(--text-primary);
+  padding-left: 0.3em;
+}
+
+.tagline {
+  font-size: 13px;
+  color: var(--text-secondary);
+  max-width: 320px;
+  line-height: 1.7;
+}
+
+.socials {
+  display: flex;
+  gap: 16px;
+}
+
+.socialLink {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  transition: var(--transition-smooth);
+}
+
+.socialLink:hover {
+  color: var(--gold);
+  border-color: var(--gold);
+  background: var(--gold-light);
+}
+
+.linksCol {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.heading {
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--text-primary);
+}
+
+.linkList {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.linkList a {
+  font-size: 13px;
+  color: var(--text-secondary);
+  transition: var(--transition-fast);
+}
+
+.linkList a:hover {
+  color: var(--gold);
+  padding-left: 4px;
+}
+
+.newsletterCol {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.newsletterText {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+.newsletterForm {
+  display: flex;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 8px;
+  align-items: center;
+}
+
+.newsletterInput {
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  width: 100%;
+  padding: 8px 0;
+}
+
+.newsletterInput::placeholder {
+  color: var(--text-muted);
+}
+
+.newsletterBtn {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  transition: var(--transition-fast);
+}
+
+.newsletterBtn:hover {
+  color: var(--gold);
+}
+
+.bottomBar {
+  border-top: 1px solid var(--border-color);
+  padding: 30px 0;
+  background-color: var(--bg-primary);
+}
+
+.bottomContainer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.copy {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.legalLinks {
+  display: flex;
+  gap: 24px;
+}
+
+.legalLinks a {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.legalLinks a:hover {
+  color: var(--gold);
+}
+
+@media (max-width: 1024px) {
+  .container {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 40px;
+  }
+}
+
+@media (max-width: 600px) {
+  .container {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  
+  .bottomContainer {
+    flex-direction: column-reverse;
+    gap: 16px;
+    text-align: center;
+  }
+  
+  .legalLinks {
+    justify-content: center;
+  }
+}

@@ -1,0 +1,421 @@
+.adminPage {
+  padding: 60px 0 120px;
+}
+
+.pageTitle {
+  font-size: 42px;
+  margin-bottom: 48px;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 24px;
+}
+
+/* Tabs */
+.tabs {
+  display: flex;
+  gap: 24px;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 16px;
+  margin-bottom: 48px;
+}
+
+.tabLink {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: var(--transition-fast);
+}
+
+.tabLink:hover {
+  color: var(--gold);
+}
+
+.activeTab {
+  color: var(--gold) !important;
+}
+
+/* Analytics Tab */
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+  margin-bottom: 60px;
+}
+
+.statCard {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  padding: 40px;
+}
+
+.statLabel {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+
+.statValue {
+  font-family: var(--font-serif);
+  font-size: 36px;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+.statSub {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.recentOrdersBox {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  padding: 40px;
+}
+
+.recentOrdersBox h3 {
+  font-size: 20px;
+  margin-bottom: 24px;
+}
+
+.noData {
+  font-size: 13px;
+  color: var(--text-secondary);
+  text-align: center;
+  padding: 40px 0;
+}
+
+.orderTable {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.orderTable th {
+  padding: 16px;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.orderTable td {
+  padding: 20px 16px;
+  font-size: 13px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.statusLabel {
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 4px 10px;
+  border: 1px solid;
+  border-radius: 12px;
+}
+
+.statusLabel.pending {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.statusLabel.paid {
+  border-color: #22c55e;
+  color: #22c55e;
+}
+
+.statusLabel.shipped {
+  border-color: #3b82f6;
+  color: #3b82f6;
+}
+
+.statusLabel.cancelled {
+  border-color: #ef4444;
+  color: #ef4444;
+}
+
+/* Products Tab */
+.editorGrid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 48px;
+  align-items: start;
+}
+
+.formBox {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  padding: 40px;
+}
+
+.formBox h3 {
+  font-size: 24px;
+  margin-bottom: 32px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+}
+
+.rowFormGroup {
+  display: flex;
+  gap: 32px;
+  margin: 10px 0;
+}
+
+.selectInput {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  padding: 14px 20px;
+  font-size: 13px;
+  width: 100%;
+}
+
+.selectInput:focus {
+  border-color: var(--gold);
+}
+
+.listBox {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  padding: 40px;
+}
+
+.listBox h3 {
+  font-size: 20px;
+  margin-bottom: 24px;
+}
+
+.listContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-height: 700px;
+  overflow-y: auto;
+  padding-right: 8px;
+}
+
+.listItem {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  padding: 16px;
+}
+
+.listThumb {
+  width: 60px;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: 1px solid var(--border-color);
+}
+
+.listInfo {
+  flex-grow: 1;
+}
+
+.listInfo h4 {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+
+.listInfo p {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.deleteBtn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  transition: var(--transition-fast);
+}
+
+.deleteBtn:hover {
+  color: #ef4444;
+}
+
+/* Orders Tab */
+.orderCardsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 32px;
+}
+
+.orderCard {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  padding: 30px;
+  display: flex;
+  flex-direction: column;
+}
+
+.orderCardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+}
+
+.orderCardHeader h4 {
+  font-size: 20px;
+  color: var(--gold);
+}
+
+.orderCardHeader p {
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+.statusSelect {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  padding: 8px 12px;
+  font-size: 11px;
+}
+
+.orderCardDetails {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+
+.orderItemsList {
+  border-top: 1px dashed var(--border-color);
+  padding-top: 16px;
+  margin-bottom: 16px;
+}
+
+.itemsLabel {
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.orderItemRow {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+
+.orderCardTotal {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid var(--border-color);
+  padding-top: 16px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.orderCardTotal span:last-child {
+  color: var(--gold);
+  font-family: var(--font-serif);
+  font-size: 18px;
+}
+
+/* Simple Password Gate Screen */
+.loginPage {
+  min-height: 70vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+}
+
+.loginBox {
+  width: 100%;
+  max-width: 420px;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  padding: 48px 40px;
+  text-align: center;
+}
+
+.lockIcon {
+  color: var(--gold);
+  margin-bottom: 24px;
+}
+
+.loginBox h2 {
+  font-size: 28px;
+  margin-bottom: 12px;
+}
+
+.loginDesc {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin-bottom: 32px;
+  font-weight: 300;
+}
+
+.loginForm {
+  display: flex;
+  flex-direction: column;
+}
+
+.errorMsg {
+  font-size: 11px;
+  font-weight: 600;
+  color: #ef4444;
+  margin-top: 12px;
+  letter-spacing: 0.1em;
+}
+
+/* Responsive adjustments */
+@media (max-width: 1024px) {
+  .statsGrid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  
+  .editorGrid {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .orderCardsGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .tabs {
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  
+  .recentOrdersBox {
+    padding: 20px;
+    overflow-x: auto;
+  }
+
+  .formBox, .listBox {
+    padding: 24px;
+  }
+}
