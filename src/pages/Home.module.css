@@ -394,11 +394,40 @@
 }
 
 .testimonialsWrapper {
-  max-width: 800px;
+  max-width: 1000px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
+}
+
+.testimonialSliderContainer {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  margin: 24px 0;
+}
+
+.testimonialViewport {
+  width: 100%;
+  overflow: hidden;
+  max-width: 800px;
+}
+
+.testimonialTrack {
+  display: flex;
+  transition: transform 0.8s cubic-bezier(0.25, 1, 0.3, 1);
+}
+
+.testimonialSlide {
+  flex: 0 0 100%;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  box-sizing: border-box;
 }
 
 .testimonialQuote {
@@ -407,11 +436,34 @@
   line-height: 1.6;
   font-style: italic;
   text-align: center;
-  margin: 32px 0;
   min-height: 120px;
   display: flex;
   flex-direction: column;
   justify-content: center;
+  width: 100%;
+  max-width: 700px;
+  margin: 32px 0;
+}
+
+.sliderNavBtn {
+  background: none;
+  border: 1px solid var(--border-color);
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: var(--transition-smooth);
+  flex-shrink: 0;
+}
+
+.sliderNavBtn:hover {
+  background: var(--text-primary);
+  color: var(--bg-primary);
+  border-color: var(--text-primary);
 }
 
 .authorMeta {
@@ -454,11 +506,25 @@
   background: var(--text-muted);
   border: none;
   transition: var(--transition-smooth);
+  cursor: pointer;
 }
 
 .activeDot {
   background: var(--gold);
   transform: scale(1.5);
+}
+
+@media (max-width: 768px) {
+  .sliderNavBtn {
+    display: none;
+  }
+  .testimonialSliderContainer {
+    gap: 0;
+  }
+  .testimonialQuote {
+    font-size: 20px;
+    padding: 0 16px;
+  }
 }
 
 /* 6. Instagram Section */

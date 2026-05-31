@@ -2,9 +2,54 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import styles from "./Home.module.css";
 import gsap from "gsap";
-import { ArrowRight, Star } from "lucide-react";
+import { ArrowRight, Star, ChevronLeft, ChevronRight } from "lucide-react";
 import { useProductsList } from "../hooks/useProducts";
 import { ProductCard } from "../components/ProductCard";
+
+const featuredCollections = [
+  {
+    name: "RINGS",
+    slug: "rings",
+    image: "https://images.unsplash.com/photo-1605100804763-247f67b3557e?q=80&w=600",
+    tagline: "ELEGANT STATEMENTS",
+  },
+  {
+    name: "NECKLACES",
+    slug: "necklaces",
+    image: "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?q=80&w=600",
+    tagline: "CURATED DROPLETS",
+  },
+  {
+    name: "EARRINGS",
+    slug: "earrings",
+    image: "https://images.unsplash.com/photo-1635767798638-3e25273a8236?q=80&w=600",
+    tagline: "RADIANT CASCADES",
+  },
+  {
+    name: "BRACELETS",
+    slug: "bracelets",
+    image: "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?q=80&w=600",
+    tagline: "GOLDEN WRAPS",
+  },
+];
+
+const testimonials = [
+  {
+    quote: "The quality of the diamond is breathtaking. Aurora's craftsmanship rivals the finest legacy brands in Paris. It feels like wearing high art.",
+    author: "Adola O.",
+    rating: 5,
+  },
+  {
+    quote: "My custom serpent bangle is a masterpiece. The customer support on WhatsApp made the ordering experience extremely personalized and smooth.",
+    author: "Chinyere K.",
+    rating: 5,
+  },
+  {
+    quote: "I bought the Maison Royal Emerald Set for our anniversary. The design is absolutely premium, and the weight of the platinum feels solid and luxurious.",
+    author: "Tunde A.",
+    rating: 5,
+  },
+];
 
 export const Home: React.FC = () => {
   const { data: products } = useProductsList();
@@ -15,6 +60,50 @@ export const Home: React.FC = () => {
   
   // States for interactive elements
   const [activeTestimonial, setActiveTestimonial] = useState(0);
+  const [isHovering, setIsHovering] = useState(false);
+  const [touchStart, setTouchStart] = useState<number | null>(null);
+  const [touchEnd, setTouchEnd] = useState<number | null>(null);
+
+  // Minimum swipe distance (in px)
+  const minSwipeDistance = 50;
+
+  const handlePrev = () => {
+    setActiveTestimonial((prev) => (prev - 1 + testimonials.length) % testimonials.length);
+  };
+
+  const handleNext = () => {
+    setActiveTestimonial((prev) => (prev + 1) % testimonials.length);
+  };
+
+  const onTouchStart = (e: React.TouchEvent) => {
+    setTouchEnd(null);
+    setTouchStart(e.targetTouches[0].clientX);
+  };
+
+  const onTouchMove = (e: React.TouchEvent) => {
+    setTouchEnd(e.targetTouches[0].clientX);
+  };
+
+  const onTouchEnd = () => {
+    if (!touchStart || !touchEnd) return;
+    const distance = touchStart - touchEnd;
+    const isLeftSwipe = distance > minSwipeDistance;
+    const isRightSwipe = distance < -minSwipeDistance;
+    if (isLeftSwipe) {
+      handleNext();
+    } else if (isRightSwipe) {
+      handlePrev();
+    }
+  };
+
+  // Auto-play testimonials
+  useEffect(() => {
+    if (isHovering) return;
+    const timer = setInterval(() => {
+      setActiveTestimonial((prev) => (prev + 1) % testimonials.length);
+    }, 6000);
+    return () => clearInterval(timer);
+  }, [isHovering]);
 
   // Parallax / Mouse effect on Hero
   useEffect(() => {
@@ -65,50 +154,6 @@ export const Home: React.FC = () => {
     };
   }, []);
 
-  const featuredCollections = [
-    {
-      name: "RINGS",
-      slug: "rings",
-      image: "https://images.unsplash.com/photo-1605100804763-247f67b3557e?q=80&w=600",
-      tagline: "ELEGANT STATEMENTS",
-    },
-    {
-      name: "NECKLACES",
-      slug: "necklaces",
-      image: "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?q=80&w=600",
-      tagline: "CURATED DROPLETS",
-    },
-    {
-      name: "EARRINGS",
-      slug: "earrings",
-      image: "https://images.unsplash.com/photo-1635767798638-3e25273a8236?q=80&w=600",
-      tagline: "RADIANT CASCADES",
-    },
-    {
-      name: "BRACELETS",
-      slug: "bracelets",
-      image: "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?q=80&w=600",
-      tagline: "GOLDEN WRAPS",
-    },
-  ];
-
-  const testimonials = [
-    {
-      quote: "The quality of the diamond is breathtaking. Aurora's craftsmanship rivals the finest legacy brands in Paris. It feels like wearing high art.",
-      author: "Adola O.",
-      rating: 5,
-    },
-    {
-      quote: "My custom serpent bangle is a masterpiece. The customer support on WhatsApp made the ordering experience extremely personalized and smooth.",
-      author: "Chinyere K.",
-      rating: 5,
-    },
-    {
-      quote: "I bought the Maison Royal Emerald Set for our anniversary. The design is absolutely premium, and the weight of the platinum feels solid and luxurious.",
-      author: "Tunde A.",
-      rating: 5,
-    },
-  ];
 
 
 
@@ -241,17 +286,56 @@ export const Home: React.FC = () => {
               Echoes of Luxury
             </h3>
 
-            <div className={styles.testimonialQuote}>
-              <p>"{testimonials[activeTestimonial].quote}"</p>
-              <div className={styles.authorMeta}>
-                <span className={styles.authorName}>{testimonials[activeTestimonial].author}</span>
-                <span className={styles.divider}>|</span>
-                <div className={styles.stars}>
-                  {Array.from({ length: testimonials[activeTestimonial].rating }).map((_, i) => (
-                    <Star key={i} size={12} fill="var(--gold)" color="var(--gold)" />
+            <div 
+              className={styles.testimonialSliderContainer}
+              onMouseEnter={() => setIsHovering(true)}
+              onMouseLeave={() => setIsHovering(false)}
+              onTouchStart={onTouchStart}
+              onTouchMove={onTouchMove}
+              onTouchEnd={onTouchEnd}
+            >
+              {/* Prev Button */}
+              <button 
+                className={styles.sliderNavBtn} 
+                onClick={handlePrev} 
+                aria-label="Previous testimonial"
+              >
+                <ChevronLeft size={20} />
+              </button>
+
+              {/* Slider Viewport */}
+              <div className={styles.testimonialViewport}>
+                <div 
+                  className={styles.testimonialTrack} 
+                  style={{ transform: `translateX(-${activeTestimonial * 100}%)` }}
+                >
+                  {testimonials.map((item, index) => (
+                    <div key={index} className={styles.testimonialSlide}>
+                      <div className={styles.testimonialQuote}>
+                        <p>"{item.quote}"</p>
+                        <div className={styles.authorMeta}>
+                          <span className={styles.authorName}>{item.author}</span>
+                          <span className={styles.divider}>|</span>
+                          <div className={styles.stars}>
+                            {Array.from({ length: item.rating }).map((_, i) => (
+                              <Star key={i} size={12} fill="var(--gold)" color="var(--gold)" />
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
                   ))}
                 </div>
               </div>
+
+              {/* Next Button */}
+              <button 
+                className={styles.sliderNavBtn} 
+                onClick={handleNext} 
+                aria-label="Next testimonial"
+              >
+                <ChevronRight size={20} />
+              </button>
             </div>
 
             <div className={styles.testimonialDots}>
