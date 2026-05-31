@@ -2,16 +2,12 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import styles from "./Home.module.css";
 import gsap from "gsap";
-import { ArrowRight, Star, Heart, ShoppingBag, Eye } from "lucide-react";
+import { ArrowRight, Star } from "lucide-react";
 import { useProductsList } from "../hooks/useProducts";
-import { useCartStore } from "../store/useCartStore";
+import { ProductCard } from "../components/ProductCard";
 
 export const Home: React.FC = () => {
   const { data: products } = useProductsList();
-  const addToCart = useCartStore((state) => state.addToCart);
-  const addToWishlist = useCartStore((state) => state.addToWishlist);
-  const isInWishlist = useCartStore((state) => state.isInWishlist);
-  const removeFromWishlist = useCartStore((state) => state.removeFromWishlist);
 
   const heroRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -114,31 +110,7 @@ export const Home: React.FC = () => {
     },
   ];
 
-  const toggleWishlist = (product: any) => {
-    if (isInWishlist(product._id)) {
-      removeFromWishlist(product._id);
-    } else {
-      addToWishlist({
-        id: product._id,
-        name: product.name,
-        slug: product.slug,
-        price: product.price,
-        image: product.images[0],
-      });
-    }
-  };
 
-  const handleCartClick = (product: any) => {
-    addToCart({
-      id: product._id,
-      name: product.name,
-      slug: product.slug,
-      price: product.price,
-      image: product.images[0],
-      material: product.material,
-      stone: product.stone,
-    });
-  };
 
   return (
     <div className={styles.homeContainer}>
@@ -224,39 +196,7 @@ export const Home: React.FC = () => {
 
           <div className={styles.arrivalsSlider}>
             {products?.filter(p => p.newArrival).slice(0, 4).map((product) => (
-              <div key={product._id} className={styles.productCard}>
-                <div className={styles.productImgWrapper}>
-                  <img src={product.images[0]} alt={product.name} className={styles.productImg} />
-                  <div className={styles.productActionOverlay}>
-                    <button
-                      className={styles.actionIconBtn}
-                      onClick={() => toggleWishlist(product)}
-                      title="Add to Wishlist"
-                    >
-                      <Heart
-                        size={16}
-                        fill={isInWishlist(product._id) ? "var(--gold)" : "none"}
-                        color={isInWishlist(product._id) ? "var(--gold)" : "#fff"}
-                      />
-                    </button>
-                    <Link to={`/shop/${product.slug}`} className={styles.actionIconBtn} title="View Details">
-                      <Eye size={16} color="#fff" />
-                    </Link>
-                    <button
-                      className={styles.actionIconBtn}
-                      onClick={() => handleCartClick(product)}
-                      title="Add to Cart"
-                    >
-                      <ShoppingBag size={16} color="#fff" />
-                    </button>
-                  </div>
-                </div>
-                <div className={styles.productDetails}>
-                  <h4 className={styles.productName}>{product.name}</h4>
-                  <p className={styles.productMeta}>{product.material}</p>
-                  <p className={styles.productPrice}>₦{product.price.toLocaleString()}</p>
-                </div>
-              </div>
+              <ProductCard key={product._id} product={product} />
             ))}
           </div>
         </div>

@@ -2,9 +2,8 @@ import React, { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import styles from "./Shop.module.css";
 import { useProductsList } from "../hooks/useProducts";
-import { useCartStore } from "../store/useCartStore";
-import { Heart, ShoppingBag, Eye, SlidersHorizontal } from "lucide-react";
-import { Link } from "react-router-dom";
+import { SlidersHorizontal } from "lucide-react";
+import { ProductCard } from "../components/ProductCard";
 
 export const Shop: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -16,12 +15,6 @@ export const Shop: React.FC = () => {
   const [sortBy, setSortBy] = useState<string>("featured");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [showFiltersMobile, setShowFiltersMobile] = useState<boolean>(false);
-
-  // Cart/Wishlist actions
-  const addToCart = useCartStore((state) => state.addToCart);
-  const addToWishlist = useCartStore((state) => state.addToWishlist);
-  const isInWishlist = useCartStore((state) => state.isInWishlist);
-  const removeFromWishlist = useCartStore((state) => state.removeFromWishlist);
 
   // Read initial category from search query params
   useEffect(() => {
@@ -68,20 +61,6 @@ export const Shop: React.FC = () => {
     // Featured (default)
     return b.featured ? 1 : -1;
   });
-
-  const toggleWishlist = (product: any) => {
-    if (isInWishlist(product._id)) {
-      removeFromWishlist(product._id);
-    } else {
-      addToWishlist({
-        id: product._id,
-        name: product.name,
-        slug: product.slug,
-        price: product.price,
-        image: product.images[0],
-      });
-    }
-  };
 
   const categories = [
     { label: "ALL CREATIONS", value: "all" },
@@ -228,47 +207,7 @@ export const Shop: React.FC = () => {
             ) : (
               <div className={styles.productsGrid}>
                 {sortedProducts.map((product) => (
-                  <div key={product._id} className={styles.productCard}>
-                    <div className={styles.productImgWrapper}>
-                      <img src={product.images[0]} alt={product.name} className={styles.productImg} />
-                      <div className={styles.productActionOverlay}>
-                        <button
-                          className={styles.actionIconBtn}
-                          onClick={() => toggleWishlist(product)}
-                          title="Add to Wishlist"
-                        >
-                          <Heart
-                            size={16}
-                            fill={isInWishlist(product._id) ? "var(--gold)" : "none"}
-                            color={isInWishlist(product._id) ? "var(--gold)" : "#fff"}
-                          />
-                        </button>
-                        <Link to={`/shop/${product.slug}`} className={styles.actionIconBtn} title="View Details">
-                          <Eye size={16} color="#fff" />
-                        </Link>
-                        <button
-                          className={styles.actionIconBtn}
-                          onClick={() => addToCart({
-                            id: product._id,
-                            name: product.name,
-                            slug: product.slug,
-                            price: product.price,
-                            image: product.images[0],
-                            material: product.material,
-                            stone: product.stone
-                          })}
-                          title="Add to Cart"
-                        >
-                          <ShoppingBag size={16} color="#fff" />
-                        </button>
-                      </div>
-                    </div>
-                    <div className={styles.productDetails}>
-                      <h4 className={styles.productName}>{product.name}</h4>
-                      <p className={styles.productMeta}>{product.material}</p>
-                      <p className={styles.productPrice}>₦{product.price.toLocaleString()}</p>
-                    </div>
-                  </div>
+                  <ProductCard key={product._id} product={product} />
                 ))}
               </div>
             )}

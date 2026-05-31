@@ -4,6 +4,7 @@ import styles from "./ProductDetail.module.css";
 import { useProductBySlug, useProductsList } from "../hooks/useProducts";
 import { useCartStore } from "../store/useCartStore";
 import { ThreeViewer } from "../components/ThreeViewer";
+import { ProductCard } from "../components/ProductCard";
 import { Heart, ShoppingBag, ArrowLeft, ShieldCheck, Truck, RefreshCw } from "lucide-react";
 
 export const ProductDetail: React.FC = () => {
@@ -305,13 +306,7 @@ export const ProductDetail: React.FC = () => {
             <h3 className={styles.relatedTitle}>Matching Masterpieces</h3>
             <div className={styles.relatedGrid}>
               {relatedProducts.map((p) => (
-                <Link key={p._id} to={`/shop/${p.slug}`} className={styles.relatedCard}>
-                  <div className={styles.relatedImgWrapper}>
-                    <img src={p.images[0]} alt={p.name} />
-                  </div>
-                  <h4 className={styles.relatedName}>{p.name}</h4>
-                  <p className={styles.relatedPrice}>₦{p.price.toLocaleString()}</p>
-                </Link>
+                <ProductCard key={p._id} product={p} />
               ))}
             </div>
           </section>

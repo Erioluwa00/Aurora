@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import { MOCK_PRODUCTS } from "../store/mockData";
@@ -9,6 +10,21 @@ export const useProductsList = (filters?: {
   newArrival?: boolean;
   bestSeller?: boolean;
 }) => {
+  const convexUrl = import.meta.env.VITE_CONVEX_URL;
+  const [useFallback, setUseFallback] = useState(!convexUrl);
+
+  useEffect(() => {
+    if (!convexUrl) return;
+
+    // Set a 1.5-second timeout to fall back to mock data if the Convex server is unreachable
+    const timer = setTimeout(() => {
+      setUseFallback(true);
+    }, 1500);
+
+    return () => clearTimeout(timer);
+  }, [convexUrl]);
+
+  // Always pass the valid query reference to prevent null lookup crashes in useQuery
   const convexProducts = useQuery(api.products.list, {
     category: filters?.category,
     featured: filters?.featured,
@@ -16,17 +32,18 @@ export const useProductsList = (filters?: {
     bestSeller: filters?.bestSeller,
   }) as any;
 
-  if (convexProducts === undefined) {
+  // Show loading spinner only while waiting for Convex before timeout
+  if (convexProducts === undefined && !useFallback) {
     return { data: [] as Product[], isLoading: true, isFallback: false };
   }
 
-  // Fallback to mock data if database is empty or connection fails (running offline)
   const isDbEmpty = !convexProducts || convexProducts.length === 0;
+  const activeFallback = useFallback || isDbEmpty;
   
-  let data: Product[] = isDbEmpty ? MOCK_PRODUCTS : (convexProducts as unknown as Product[]);
+  let data: Product[] = activeFallback ? MOCK_PRODUCTS : (convexProducts as unknown as Product[]);
 
-  // Apply filters manually only if we fall back to mock data
-  if (isDbEmpty) {
+  // Apply filters manually when utilizing fallback data
+  if (activeFallback) {
     if (filters?.category) {
       data = data.filter((p) => p.category === filters.category);
     }
@@ -41,18 +58,33 @@ export const useProductsList = (filters?: {
     }
   }
 
-  return { data, isLoading: false, isFallback: isDbEmpty };
+  return { data, isLoading: false, isFallback: activeFallback };
 };
 
 export const useProductBySlug = (slug: string) => {
-  const convexProduct = useQuery(api.products.getBySlug, { slug });
+  const convexUrl = import.meta.env.VITE_CONVEX_URL;
+  const [useFallback, setUseFallback] = useState(!convexUrl);
 
-  if (convexProduct === undefined) {
+  useEffect(() => {
+    if (!convexUrl) return;
+
+    const timer = setTimeout(() => {
+      setUseFallback(true);
+    }, 1500);
+
+    return () => clearTimeout(timer);
+  }, [convexUrl]);
+
+  // Always pass the valid query reference to prevent null lookup crashes in useQuery
+  const convexProduct = useQuery(api.products.getBySlug, { slug: slug || "" }) as any;
+
+  if (convexProduct === undefined && !useFallback) {
     return { data: undefined as Product | undefined, isLoading: true, isFallback: false };
   }
 
-  if (!convexProduct) {
-    // Check mock
+  const activeFallback = useFallback || !convexProduct;
+
+  if (activeFallback) {
     const mock = MOCK_PRODUCTS.find((p) => p.slug === slug);
     return { data: mock, isLoading: false, isFallback: true };
   }
