@@ -77,10 +77,10 @@ export const Profile: React.FC = () => {
 
   const displayOrders = getCombinedOrders();
 
-  // If profile is completely empty, default to "Erioluwa A." for visual editorial feel
-  const displayName = clientProfile?.name || "Erioluwa A.";
+  // If profile is completely empty, default to generic placeholders for visual editorial feel
+  const displayName = clientProfile?.name || "Maison Guest";
   const displayAddress = clientProfile?.address || "No shipping address saved. Complete a profile to prefill checkout.";
-  const displayTier = clientProfile?.name ? "Silver Tier Member" : "Platinum Tier Member"; // default mock tier
+  const displayTier = clientProfile?.name ? "Preferred Client Tier" : "Welcome to Aurora";
 
   return (
     <div style={{ padding: "60px 0 120px" }}>
