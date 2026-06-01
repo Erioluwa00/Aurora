@@ -60,3 +60,15 @@ export const updateStatus = mutation({
     return args.id;
   },
 });
+
+// List orders by customer phone number
+export const listByPhone = query({
+  args: { customerPhone: v.string() },
+  handler: async (ctx, args) => {
+    if (!args.customerPhone) return [];
+    return await ctx.db
+      .query("orders")
+      .filter((q) => q.eq(q.field("customerPhone"), args.customerPhone))
+      .collect();
+  },
+});

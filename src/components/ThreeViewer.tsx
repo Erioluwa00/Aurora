@@ -17,33 +17,56 @@ export const ThreeViewer: React.FC<ThreeViewerProps> = ({
   const mountRef = useRef<HTMLDivElement>(null);
   const [loading, setLoading] = useState(true);
 
+  // Material and light refs for dynamic color updates without rebuilding the scene
+  const metalMaterialRef = useRef<THREE.MeshStandardMaterial | null>(null);
+  const gemMaterialRef = useRef<THREE.MeshPhysicalMaterial | null>(null);
+  const pointLightRef = useRef<THREE.PointLight | null>(null);
+
+  // Update colors dynamically when props change
+  useEffect(() => {
+    if (metalMaterialRef.current) {
+      metalMaterialRef.current.color.set(metalColor);
+    }
+  }, [metalColor]);
+
+  useEffect(() => {
+    if (gemMaterialRef.current) {
+      gemMaterialRef.current.color.set(stoneColor);
+    }
+    if (pointLightRef.current) {
+      pointLightRef.current.color.set(stoneColor);
+    }
+  }, [stoneColor]);
+
   useEffect(() => {
     if (!mountRef.current) return;
 
+    const container = mountRef.current;
+    
     // --- SCENE SETUP ---
-    const width = mountRef.current.clientWidth;
-    const height = mountRef.current.clientHeight || 450;
+    const initialWidth = container.clientWidth || 500;
+    const initialHeight = container.clientHeight || 450;
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color("#faf9f6");
 
     // Camera
-    const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
+    const camera = new THREE.PerspectiveCamera(40, initialWidth / initialHeight, 0.1, 100);
     camera.position.set(0, 0, 5);
 
     // Renderer
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setSize(width, height);
+    renderer.setSize(initialWidth, initialHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
-    mountRef.current.appendChild(renderer.domElement);
+    container.appendChild(renderer.domElement);
 
     // --- LIGHTS ---
-    const ambientLight = new THREE.AmbientLight("#ffffff", 0.5);
+    const ambientLight = new THREE.AmbientLight("#ffffff", 0.6);
     scene.add(ambientLight);
 
-    // Directional sparkle lights
-    const dirLight1 = new THREE.DirectionalLight("#ffffff", 2);
+    // Multiple directional lights to create sparkling reflections on different facets
+    const dirLight1 = new THREE.DirectionalLight("#ffffff", 2.2);
     dirLight1.position.set(5, 5, 5);
     scene.add(dirLight1);
 
@@ -51,103 +74,139 @@ export const ThreeViewer: React.FC<ThreeViewerProps> = ({
     dirLight2.position.set(-5, 3, -5);
     scene.add(dirLight2);
 
+    const dirLight3 = new THREE.DirectionalLight("#ffffff", 1.0);
+    dirLight3.position.set(0, -3, 3);
+    scene.add(dirLight3);
+
     const pointLight = new THREE.PointLight(stoneColor, 3, 10);
     pointLight.position.set(0, 1.2, 0.5);
     scene.add(pointLight);
+    pointLightRef.current = pointLight;
 
     // --- MATERIALS ---
-    // Shiny Luxury Gold/Platinum Material
     const metalMaterial = new THREE.MeshStandardMaterial({
       color: new THREE.Color(metalColor),
-      metalness: 0.95,
-      roughness: 0.08,
-      envMapIntensity: 2.0,
+      metalness: 0.9,
+      roughness: 0.12,
     });
+    metalMaterialRef.current = metalMaterial;
 
-    // Sparkly Gem Material
     const gemMaterial = new THREE.MeshPhysicalMaterial({
       color: new THREE.Color(stoneColor),
       metalness: 0.1,
       roughness: 0.02,
       transparent: true,
-      opacity: 0.9,
-      transmission: 0.9, // high refraction/light transmission
-      ior: 2.417, // Diamond Index of Refraction
+      opacity: 0.85,
+      transmission: 0.45,
+      ior: 2.417,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.01,
-      thickness: 0.5,
+      clearcoatRoughness: 0.02,
+      thickness: 1.0,
+      flatShading: true, // Facets!
     });
+    gemMaterialRef.current = gemMaterial;
 
-    // --- GEOMETRIES (Procedural Jewelry) ---
+    // --- GEOMETRIES (Procedural Luxury Jewelry) ---
     const jewelryGroup = new THREE.Group();
 
     if (modelType.toLowerCase() === "ring") {
-      // Create Ring Band
-      const bandGeom = new THREE.TorusGeometry(0.8, 0.12, 32, 100);
+      // Create Ring Band (Torus)
+      const bandGeom = new THREE.TorusGeometry(0.8, 0.1, 16, 100);
       const band = new THREE.Mesh(bandGeom, metalMaterial);
       band.rotation.x = Math.PI / 2;
       jewelryGroup.add(band);
 
-      // Create Gem Setting (Prongs)
-      const settingGeom = new THREE.CylinderGeometry(0.18, 0.1, 0.25, 8);
-      const setting = new THREE.Mesh(settingGeom, metalMaterial);
-      setting.position.set(0, 0.88, 0);
-      jewelryGroup.add(setting);
+      // Create Gem Setting (4 Prongs)
+      const prongGeom = new THREE.CylinderGeometry(0.025, 0.015, 0.3, 8);
+      const angles = [Math.PI / 4, (3 * Math.PI) / 4, (5 * Math.PI) / 4, (7 * Math.PI) / 4];
+      const radius = 0.22;
+      angles.forEach((angle) => {
+        const prong = new THREE.Mesh(prongGeom, metalMaterial);
+        prong.position.set(Math.cos(angle) * radius, 0.9, Math.sin(angle) * radius);
+        prong.rotation.z = -Math.cos(angle) * 0.2;
+        prong.rotation.x = Math.sin(angle) * 0.2;
+        jewelryGroup.add(prong);
+      });
 
-      // Create Diamond (Octahedron for gemstone facet look)
-      const gemGeom = new THREE.OctahedronGeometry(0.28, 1);
+      // Base basket under the stone
+      const basketGeom = new THREE.TorusGeometry(0.2, 0.025, 8, 32);
+      const basket = new THREE.Mesh(basketGeom, metalMaterial);
+      basket.rotation.x = Math.PI / 2;
+      basket.position.set(0, 0.8, 0);
+      jewelryGroup.add(basket);
+
+      // Create Faceted Gem (Icosahedron detail 0 is perfect for facets)
+      const gemGeom = new THREE.IcosahedronGeometry(0.28, 0);
       const gem = new THREE.Mesh(gemGeom, gemMaterial);
-      gem.position.set(0, 1.02, 0);
+      gem.position.set(0, 1.0, 0);
       jewelryGroup.add(gem);
     } 
     else if (modelType.toLowerCase() === "necklace") {
-      // Create Necklace Chain Loop (thin oval ring)
-      const chainGeom = new THREE.TorusGeometry(1.2, 0.04, 16, 100);
+      // Create Necklace Chain Loop
+      const chainGeom = new THREE.TorusGeometry(1.2, 0.03, 16, 100);
       const chain = new THREE.Mesh(chainGeom, metalMaterial);
-      chain.scale.set(1.0, 1.4, 0.3);
+      chain.scale.set(1.0, 1.3, 0.25);
       chain.position.set(0, 0.4, 0);
       jewelryGroup.add(chain);
 
-      // Pendant Hanger
+      // Pendant Bail / Loop
       const loopGeom = new THREE.TorusGeometry(0.08, 0.02, 8, 24);
       const loop = new THREE.Mesh(loopGeom, metalMaterial);
-      loop.position.set(0, -1.02, 0);
+      loop.position.set(0, -0.9, 0);
+      loop.rotation.y = Math.PI / 2;
       jewelryGroup.add(loop);
 
-      // Large Emerald-cut Gem pendant
-      const pendantGeom = new THREE.OctahedronGeometry(0.32, 0);
+      // Pendant Connector
+      const connGeom = new THREE.CylinderGeometry(0.02, 0.02, 0.15, 8);
+      const conn = new THREE.Mesh(connGeom, metalMaterial);
+      conn.position.set(0, -1.0, 0);
+      jewelryGroup.add(conn);
+
+      // Large Faceted Gem Pendant (scaled Icosahedron)
+      const pendantGeom = new THREE.IcosahedronGeometry(0.32, 0);
       const pendant = new THREE.Mesh(pendantGeom, gemMaterial);
       pendant.position.set(0, -1.25, 0);
-      pendant.scale.set(1, 1.4, 0.8);
+      pendant.scale.set(1.0, 1.4, 0.8);
       jewelryGroup.add(pendant);
+
+      // Metal bezel frame wrapping the pendant back
+      const frameGeom = new THREE.IcosahedronGeometry(0.33, 0);
+      const frameMaterial = new THREE.MeshStandardMaterial({
+        color: new THREE.Color(metalColor),
+        metalness: 0.9,
+        roughness: 0.12,
+        wireframe: true, // creates a decorative cage/setting look
+      });
+      const frame = new THREE.Mesh(frameGeom, frameMaterial);
+      frame.position.set(0, -1.25, 0);
+      frame.scale.set(1.02, 1.42, 0.82);
+      jewelryGroup.add(frame);
     } 
     else {
       // Earrings (Hoops with drop gems)
-      // Left Hoop
-      const hoopLGeom = new THREE.TorusGeometry(0.5, 0.06, 16, 64);
-      const hoopL = new THREE.Mesh(hoopLGeom, metalMaterial);
-      hoopL.position.set(-0.7, 0, 0);
-      jewelryGroup.add(hoopL);
+      const hoopAngles = [-0.7, 0.7]; // Left and Right Hoop positions
+      
+      hoopAngles.forEach((xPos) => {
+        // Hoop earring ring
+        const hoopGeom = new THREE.TorusGeometry(0.4, 0.04, 16, 64);
+        const hoop = new THREE.Mesh(hoopGeom, metalMaterial);
+        hoop.position.set(xPos, 0.1, 0);
+        hoop.rotation.y = Math.PI / 2;
+        jewelryGroup.add(hoop);
 
-      // Right Hoop
-      const hoopRGeom = new THREE.TorusGeometry(0.5, 0.06, 16, 64);
-      const hoopR = new THREE.Mesh(hoopRGeom, metalMaterial);
-      hoopR.position.set(0.7, 0, 0);
-      jewelryGroup.add(hoopR);
+        // Small droplet connector
+        const connGeom = new THREE.CylinderGeometry(0.015, 0.015, 0.1, 8);
+        const conn = new THREE.Mesh(connGeom, metalMaterial);
+        conn.position.set(xPos, -0.35, 0);
+        jewelryGroup.add(conn);
 
-      // Left Droplet
-      const dropLGeom = new THREE.ConeGeometry(0.18, 0.4, 6);
-      const dropL = new THREE.Mesh(dropLGeom, gemMaterial);
-      dropL.rotation.x = Math.PI;
-      dropL.position.set(-0.7, -0.65, 0);
-      jewelryGroup.add(dropL);
-
-      // Right Droplet
-      const dropRGeom = new THREE.ConeGeometry(0.18, 0.4, 6);
-      const dropR = new THREE.Mesh(dropRGeom, gemMaterial);
-      dropR.rotation.x = Math.PI;
-      dropR.position.set(0.7, -0.65, 0);
-      jewelryGroup.add(dropR);
+        // Elegant drop faceted gemstone
+        const dropGeom = new THREE.IcosahedronGeometry(0.18, 0);
+        const drop = new THREE.Mesh(dropGeom, gemMaterial);
+        drop.position.set(xPos, -0.55, 0);
+        drop.scale.set(0.8, 1.4, 0.8);
+        jewelryGroup.add(drop);
+      });
     }
 
     scene.add(jewelryGroup);
@@ -216,15 +275,8 @@ export const ThreeViewer: React.FC<ThreeViewerProps> = ({
     const animate = () => {
       // Auto rotate slowly if not dragging
       if (!isDragging) {
-        jewelryGroup.rotation.y += 0.004;
+        jewelryGroup.rotation.y += 0.005;
       }
-
-      // Sync point light color with gem color
-      pointLight.color.set(stoneColor);
-
-      // Sync material colors dynamically
-      metalMaterial.color.set(metalColor);
-      gemMaterial.color.set(stoneColor);
 
       renderer.render(scene, camera);
       animationFrameId = requestAnimationFrame(animate);
@@ -232,21 +284,22 @@ export const ThreeViewer: React.FC<ThreeViewerProps> = ({
 
     animate();
 
-    // --- RESIZE HANDLER ---
-    const handleResize = () => {
-      if (!mountRef.current) return;
-      const w = mountRef.current.clientWidth;
-      const h = mountRef.current.clientHeight || 450;
-      camera.aspect = w / h;
+    // --- RESIZE OBSERVER (BULLETPROOF SIZING) ---
+    const resizeObserver = new ResizeObserver((entries) => {
+      if (!entries || entries.length === 0) return;
+      const { width: w, height: h } = entries[0].contentRect;
+      const actualWidth = w || initialWidth;
+      const actualHeight = h || initialHeight;
+      camera.aspect = actualWidth / actualHeight;
       camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
-    };
+      renderer.setSize(actualWidth, actualHeight);
+    });
 
-    window.addEventListener("resize", handleResize);
+    resizeObserver.observe(container);
 
     // --- CLEANUP ---
     return () => {
-      window.removeEventListener("resize", handleResize);
+      resizeObserver.disconnect();
       dom.removeEventListener("mousedown", handleMouseDown);
       dom.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("mouseup", handleMouseUp);
@@ -255,12 +308,11 @@ export const ThreeViewer: React.FC<ThreeViewerProps> = ({
       window.removeEventListener("touchend", handleMouseUp);
       cancelAnimationFrame(animationFrameId);
       renderer.dispose();
-      if (mountRef.current) {
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-        mountRef.current.removeChild(dom);
+      if (container && container.contains(dom)) {
+        container.removeChild(dom);
       }
     };
-  }, [modelType, metalColor, stoneColor]);
+  }, [modelType]);
 
   return (
     <div className={styles.canvasContainer}>

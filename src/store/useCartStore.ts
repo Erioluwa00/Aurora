@@ -20,9 +20,26 @@ export interface WishlistItem {
   image: string;
 }
 
+export interface LocalOrder {
+  orderNumber: string;
+  date: string;
+  items: string;
+  total: number;
+  status: string;
+}
+
+export interface ClientProfile {
+  name: string;
+  phone: string;
+  email: string;
+  address: string;
+}
+
 interface CartStore {
   cart: CartItem[];
   wishlist: WishlistItem[];
+  clientProfile: ClientProfile;
+  localOrders: LocalOrder[];
   addToCart: (item: Omit<CartItem, "quantity">, quantity?: number) => void;
   removeFromCart: (id: string) => void;
   updateQuantity: (id: string, quantity: number) => void;
@@ -31,6 +48,8 @@ interface CartStore {
   removeFromWishlist: (id: string) => void;
   moveToCart: (wishlistItemId: string) => void;
   isInWishlist: (id: string) => boolean;
+  setClientProfile: (profile: ClientProfile) => void;
+  addLocalOrder: (order: LocalOrder) => void;
 }
 
 export const useCartStore = create<CartStore>()(
@@ -38,6 +57,8 @@ export const useCartStore = create<CartStore>()(
     (set, get) => ({
       cart: [],
       wishlist: [],
+      clientProfile: { name: "", phone: "", email: "", address: "" },
+      localOrders: [],
 
       addToCart: (item, quantity = 1) => {
         const currentCart = get().cart;
@@ -99,6 +120,10 @@ export const useCartStore = create<CartStore>()(
       isInWishlist: (id) => {
         return get().wishlist.some((item) => item.id === id);
       },
+
+      setClientProfile: (profile) => set({ clientProfile: profile }),
+
+      addLocalOrder: (order) => set({ localOrders: [order, ...get().localOrders] }),
     }),
     {
       name: "aurora-cart-storage",

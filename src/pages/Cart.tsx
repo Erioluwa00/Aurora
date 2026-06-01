@@ -7,14 +7,22 @@ import { useMutation } from "convex/react";
 import { api } from "../../convex/_generated/api";
 
 export const Cart: React.FC = () => {
-  const { cart, updateQuantity, removeFromCart, clearCart } = useCartStore();
+  const { 
+    cart, 
+    updateQuantity, 
+    removeFromCart, 
+    clearCart, 
+    clientProfile, 
+    setClientProfile, 
+    addLocalOrder 
+  } = useCartStore();
   const saveOrder = useMutation(api.orders.create);
 
-  // Form States
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [email, setEmail] = useState("");
-  const [address, setAddress] = useState("");
+  // Form States pre-filled from clientProfile
+  const [name, setName] = useState(clientProfile?.name || "");
+  const [phone, setPhone] = useState(clientProfile?.phone || "");
+  const [email, setEmail] = useState(clientProfile?.email || "");
+  const [address, setAddress] = useState(clientProfile?.address || "");
   const [submitting, setSubmitting] = useState(false);
 
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
@@ -37,8 +45,26 @@ export const Cart: React.FC = () => {
       image: item.image,
     }));
 
+    // 2. Update saved profile details in LocalStorage
+    setClientProfile({
+      name,
+      phone,
+      email,
+      address,
+    });
+
+    // Save to local order history (so it works immediately in local fallback/offline mode)
+    const itemsDescription = cart.map((item) => `${item.name} x${item.quantity}`).join(", ");
+    addLocalOrder({
+      orderNumber,
+      date: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
+      items: itemsDescription,
+      total: subtotal,
+      status: "WhatsApp Verification",
+    });
+
     try {
-      // 2. Save Order to Convex Database (if configured, otherwise it will try/catch fail gracefully)
+      // 3. Save Order to Convex Database (if configured, otherwise it will try/catch fail gracefully)
       await saveOrder({
         orderNumber,
         customerName: name,
