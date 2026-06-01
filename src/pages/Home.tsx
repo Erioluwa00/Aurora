@@ -101,9 +101,9 @@ export const Home: React.FC = () => {
     if (isHovering) return;
     const timer = setInterval(() => {
       setActiveTestimonial((prev) => (prev + 1) % testimonials.length);
-    }, 6000);
+    }, 5000);
     return () => clearInterval(timer);
-  }, [isHovering]);
+  }, [isHovering, activeTestimonial]);
 
   // Parallax / Mouse effect on Hero
   useEffect(() => {
