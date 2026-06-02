@@ -23,13 +23,19 @@
 
 .sparkle {
   position: absolute;
-  width: 2px;
-  height: 2px;
-  background: var(--gold);
-  border-radius: 50%;
   opacity: 0;
-  box-shadow: 0 0 10px 1px var(--gold);
   animation: shine 2.5s infinite ease-in-out;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.sparkleSvg {
+  width: 10px;
+  height: 10px;
+  fill: var(--gold);
+  filter: drop-shadow(0 0 2px var(--gold));
 }
 
 @keyframes shine {

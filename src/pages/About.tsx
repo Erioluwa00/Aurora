@@ -31,7 +31,7 @@ export const About: React.FC = () => {
             <div className={styles.chapterImgCol}>
               <div className={styles.chapterImgWrapper}>
                 <img
-                  src="https://images.unsplash.com/photo-1573408301185-9146fe634ad0?q=80&w=600"
+                  src="https://i.pinimg.com/736x/e9/64/37/e96437871e84aaef8c51c0c031061068.jpg"
                   alt="Maison workroom and goldsmith bench"
                   className={styles.chapterImg}
                 />
@@ -44,7 +44,7 @@ export const About: React.FC = () => {
             <div className={styles.chapterImgCol}>
               <div className={styles.chapterImgWrapper}>
                 <img
-                  src="https://images.unsplash.com/photo-1602751584552-8ba73aad10e1?q=80&w=600"
+                  src="https://i.pinimg.com/736x/1c/14/43/1c14437e8e2d17161b24107562508765.jpg"
                   alt="Raw metals and crystalline reflections"
                   className={styles.chapterImg}
                 />
@@ -77,7 +77,7 @@ export const About: React.FC = () => {
             <div className={styles.chapterImgCol}>
               <div className={styles.chapterImgWrapper}>
                 <img
-                  src="https://images.unsplash.com/photo-1605100804763-247f67b3557e?q=80&w=600"
+                  src="https://i.pinimg.com/736x/39/45/e5/3945e5aca7703f94d326f5621dc62cde.jpg"
                   alt="Finished luxury ring creation"
                   className={styles.chapterImg}
                 />

@@ -10,25 +10,25 @@ const featuredCollections = [
   {
     name: "RINGS",
     slug: "rings",
-    image: "https://images.unsplash.com/photo-1605100804763-247f67b3557e?q=80&w=600",
+    image: "https://img-edg.joomcdn.net/e995847c4a01196b8215c5e7e850041a47df80e1_1024_1024.jpeg",
     tagline: "ELEGANT STATEMENTS",
   },
   {
     name: "NECKLACES",
     slug: "necklaces",
-    image: "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?q=80&w=600",
+    image: "https://img.ltwebstatic.com/images3_spmp/2024/03/21/bd/17109890788af1d31991455d2fb018b694140ad51a_thumbnail_900x.webp",
     tagline: "CURATED DROPLETS",
   },
   {
     name: "EARRINGS",
     slug: "earrings",
-    image: "https://images.unsplash.com/photo-1635767798638-3e25273a8236?q=80&w=600",
+    image: "https://i.ytimg.com/vi/nbTp2J6YJdQ/maxresdefault.jpg",
     tagline: "RADIANT CASCADES",
   },
   {
     name: "BRACELETS",
     slug: "bracelets",
-    image: "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?q=80&w=600",
+    image: "https://i.pinimg.com/originals/db/cf/82/dbcf823bcbee2d3be16a676e763d92cf.jpg",
     tagline: "GOLDEN WRAPS",
   },
 ];
@@ -254,7 +254,7 @@ export const Home: React.FC = () => {
             <div className={styles.craftsmanshipImgCol}>
               <div className={styles.craftsmanshipImgWrapper}>
                 <img
-                  src="https://images.unsplash.com/photo-1573408301185-9146fe634ad0?q=80&w=600"
+                  src="https://m.media-amazon.com/images/S/al-na-9d5791cf-3faf/c2b075b9-9892-4721-85d3-24aa7cfe3083.jpg"
                   alt="Fine jewelry crafting process"
                   className={styles.craftImg}
                 />
@@ -362,10 +362,10 @@ export const Home: React.FC = () => {
           
           <div className={styles.instagramGrid}>
             {[
-              "https://images.unsplash.com/photo-1573408301185-9146fe634ad0?q=80&w=400",
-              "https://images.unsplash.com/photo-1602751584552-8ba73aad10e1?q=80&w=400",
-              "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?q=80&w=400",
-              "https://images.unsplash.com/photo-1635767798638-3e25273a8236?q=80&w=400",
+              "https://img.joomcdn.net/bf2580aad0f8827a598b2e1fe8cb43b326465e5f_original.jpeg",
+              "https://img.joomcdn.net/e038308bc8245c066aff8809a841b00d95b5582d_original.jpeg",
+              "https://img-edg.joomcdn.net/673a2e96909b205359030613880b190e30099684_original.jpeg",
+              "https://ir.ozone.ru/s3/multimedia-1-x/7611338301.jpg",
             ].map((imgUrl, i) => (
               <div key={i} className={styles.instagramCard}>
                 <img src={imgUrl} alt={`Maison lifestyle image ${i + 1}`} />

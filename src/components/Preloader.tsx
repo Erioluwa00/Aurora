@@ -78,7 +78,11 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
               left: `${sp.left}%`,
               animationDelay: `${sp.delay}s`,
             }}
-          />
+          >
+            <svg viewBox="0 0 24 24" className={styles.sparkleSvg}>
+              <path d="M12 0Q12 12 24 12Q12 12 12 24Q12 12 0 12Q12 12 12 0Z" />
+            </svg>
+          </div>
         ))}
       </div>
 
@@ -100,9 +104,9 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
 
         <div className={styles.itemsList}>
           <span className={styles.item}>FINEST GOLD</span>
-          <span className={styles.dot}>•</span>
+          <span className={styles.dot}>✦</span>
           <span className={styles.item}>FLAWLESS DIAMONDS</span>
-          <span className={styles.dot}>•</span>
+          <span className={styles.dot}>✦</span>
           <span className={styles.item}>EXQUISITE CRAFTSMANSHIP</span>
         </div>
       </div>

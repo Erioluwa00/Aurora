@@ -129,6 +129,12 @@ export const Navbar: React.FC = () => {
             </Link>
           </nav>
         </div>
+
+        {/* Mobile Drawer Backdrop Overlay */}
+        <div 
+          className={`${styles.drawerOverlay} ${mobileMenuOpen ? styles.overlayVisible : ""}`} 
+          onClick={() => setMobileMenuOpen(false)}
+        />
       </header>
 
       {/* Search overlay component */}
