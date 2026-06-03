@@ -66,9 +66,12 @@
 
 .logoWrapper {
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
   flex: 1;
+  text-decoration: none;
+  gap: 2px;
 }
 
 .logoText {
@@ -78,6 +81,37 @@
   letter-spacing: 0.3em;
   color: var(--text-primary);
   padding-left: 0.3em;
+  line-height: 1;
+}
+
+.crownIcon {
+  color: var(--gold);
+  transition: var(--transition-smooth);
+}
+
+.logoWrapper:hover .crownIcon,
+.logoWrapperMobile:hover .crownIcon {
+  transform: translateY(-2px);
+  color: var(--text-primary);
+}
+
+.logoWrapperMobile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  gap: 2px;
+}
+
+.logoTextMobile {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 400;
+  letter-spacing: 0.25em;
+  color: var(--text-primary);
+  padding-left: 0.25em;
+  line-height: 1;
 }
 
 .actionGroup {

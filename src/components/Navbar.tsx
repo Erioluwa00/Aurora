@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import styles from "./Navbar.module.css";
-import { Search, Heart, ShoppingBag, User, Menu, X } from "lucide-react";
+import { Search, Heart, ShoppingBag, User, Menu, X, Crown } from "lucide-react";
 import { useCartStore } from "../store/useCartStore";
 import { SearchOverlay } from "./SearchOverlay";
 
@@ -62,6 +62,7 @@ export const Navbar: React.FC = () => {
 
           {/* Center Logo */}
           <Link to="/" className={styles.logoWrapper}>
+            <Crown className={styles.crownIcon} size={28} strokeWidth={1.5} />
             <span className={styles.logoText}>AURORA</span>
           </Link>
 
@@ -98,7 +99,10 @@ export const Navbar: React.FC = () => {
         {/* Mobile Navigation Drawer */}
         <div className={`${styles.mobileDrawer} ${mobileMenuOpen ? styles.open : ""}`}>
           <div className={styles.drawerHeader}>
-            <Link to="/" className={styles.logoText}>AURORA</Link>
+            <Link to="/" className={styles.logoWrapperMobile}>
+              <Crown className={styles.crownIcon} size={22} strokeWidth={1.5} />
+              <span className={styles.logoTextMobile}>AURORA</span>
+            </Link>
             <button
               className={styles.closeBtn}
               onClick={() => setMobileMenuOpen(false)}
