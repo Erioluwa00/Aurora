@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import styles from "./Shop.module.css";
 import { useProductsList } from "../hooks/useProducts";
-import { SlidersHorizontal } from "lucide-react";
+import { SlidersHorizontal, ChevronLeft, ChevronRight } from "lucide-react";
 import { ProductCard } from "../components/ProductCard";
 
 export const Shop: React.FC = () => {
@@ -15,6 +15,12 @@ export const Shop: React.FC = () => {
   const [sortBy, setSortBy] = useState<string>("featured");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [showFiltersMobile, setShowFiltersMobile] = useState<boolean>(false);
+  const [currentPage, setCurrentPage] = useState<number>(1);
+
+  // Reset page on filter changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [selectedCategory, selectedMaterial, maxPrice, sortBy, searchQuery]);
 
   // Read initial category from search query params
   useEffect(() => {
@@ -61,6 +67,12 @@ export const Shop: React.FC = () => {
     // Featured (default)
     return b.featured ? 1 : -1;
   });
+
+  // Pagination calculations
+  const itemsPerPage = 6;
+  const totalPages = Math.ceil(sortedProducts.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const paginatedProducts = sortedProducts.slice(startIndex, startIndex + itemsPerPage);
 
   const categories = [
     { label: "ALL CREATIONS", value: "all" },
@@ -205,11 +217,55 @@ export const Shop: React.FC = () => {
                 </button>
               </div>
             ) : (
-              <div className={styles.productsGrid}>
-                {sortedProducts.map((product) => (
-                  <ProductCard key={product._id} product={product} />
-                ))}
-              </div>
+              <>
+                <div className={styles.productsGrid}>
+                  {paginatedProducts.map((product) => (
+                    <ProductCard key={product._id} product={product} />
+                  ))}
+                </div>
+
+                {/* Pagination Controls */}
+                {totalPages > 1 && (
+                  <div className={styles.paginationContainer}>
+                    <button
+                      className={styles.paginationArrow}
+                      onClick={() => {
+                        setCurrentPage((prev) => Math.max(prev - 1, 1));
+                        window.scrollTo({ top: 300, behavior: "smooth" });
+                      }}
+                      disabled={currentPage === 1}
+                      aria-label="Previous Page"
+                    >
+                      <ChevronLeft size={16} />
+                    </button>
+
+                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNumber) => (
+                      <button
+                        key={pageNumber}
+                        className={`${styles.paginationBtn} ${currentPage === pageNumber ? styles.activePage : ""}`}
+                        onClick={() => {
+                          setCurrentPage(pageNumber);
+                          window.scrollTo({ top: 300, behavior: "smooth" });
+                        }}
+                      >
+                        {pageNumber}
+                      </button>
+                    ))}
+
+                    <button
+                      className={styles.paginationArrow}
+                      onClick={() => {
+                        setCurrentPage((prev) => Math.min(prev + 1, totalPages));
+                        window.scrollTo({ top: 300, behavior: "smooth" });
+                      }}
+                      disabled={currentPage === totalPages}
+                      aria-label="Next Page"
+                    >
+                      <ChevronRight size={16} />
+                    </button>
+                  </div>
+                )}
+              </>
             )}
           </div>
         </div>
