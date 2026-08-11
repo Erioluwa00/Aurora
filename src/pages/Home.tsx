@@ -181,7 +181,7 @@ export const Home: React.FC = () => {
           <div className={styles.heroImageContainer}>
             <div className={styles.modelImageWrapper} ref={modelRef}>
               <img
-                src="https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?q=80&w=700"
+                src="https://i.pinimg.com/736x/e9/64/37/e96437871e84aaef8c51c0c031061068.jpg"
                 alt="Model wearing luxury jewelry"
                 className={styles.modelImg}
               />

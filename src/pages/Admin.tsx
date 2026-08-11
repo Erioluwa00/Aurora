@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import styles from "./Admin.module.css";
-import { useQuery, useMutation } from "convex/react";
-import { api } from "../../convex/_generated/api";
-import { useProductsList } from "../hooks/useProducts";
+import { useProductsList, getLocalProducts, saveLocalProducts } from "../hooks/useProducts";
+import type { Product } from "../store/mockData";
+import { useCartStore } from "../store/useCartStore";
 import { ClipboardList, Plus, Trash2, Tag, Percent, BarChart3, LogIn, Lock } from "lucide-react";
 export const Admin: React.FC = () => {
   // Simple Password Gate for local testing
@@ -13,12 +13,8 @@ export const Admin: React.FC = () => {
   // Tabs
   const [activeTab, setActiveTab] = useState<"analytics" | "products" | "orders" | "categories">("analytics");
 
-  // Convex Hooks (with try/catch fallbacks for demo mode)
-  const convexOrders = useQuery(api.orders.list, {}) as any;
-  const updateOrderStatus = useMutation(api.orders.updateStatus);
-  const deleteProductConvex = useMutation(api.products.deleteProduct);
-  const createProductConvex = useMutation(api.products.create);
-  const createCategoryConvex = useMutation(api.categories.create);
+  // Local Store Hooks
+  const { localOrders, updateLocalOrderStatus } = useCartStore();
 
   const { data: products } = useProductsList();
 
@@ -59,7 +55,9 @@ export const Admin: React.FC = () => {
     if (!name || !slug) return;
 
     try {
-      await createProductConvex({
+      const currentProducts = getLocalProducts();
+      const newProduct: Product = {
+        _id: "prod_" + Date.now(),
         name,
         slug,
         description,
@@ -80,7 +78,9 @@ export const Admin: React.FC = () => {
           stoneColor: "#E0F7FA",
           scale: 1,
         },
-      });
+      };
+
+      saveLocalProducts([...currentProducts, newProduct]);
 
       alert("Product successfully added to database!");
       // Reset form
@@ -91,42 +91,47 @@ export const Admin: React.FC = () => {
       setImageUrl("");
     } catch (err) {
       console.error(err);
-      alert("Error adding product. Make sure Convex is running.");
+      alert("Error adding product.");
     }
   };
 
   const handleDeleteProduct = async (id: string) => {
     if (!window.confirm("Are you sure you want to delete this jewelry piece?")) return;
     try {
-      await deleteProductConvex({ id: id as any });
+      const currentProducts = getLocalProducts();
+      const updatedProducts = currentProducts.filter((p) => p._id !== id);
+      saveLocalProducts(updatedProducts);
       alert("Deleted successfully!");
     } catch (err) {
-      alert("Could not delete from Convex. Using mock catalog fallback.");
+      alert("Could not delete product.");
     }
   };
 
   const handleCreateCategory = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await createCategoryConvex({
+      const storedCats = localStorage.getItem("aurora-categories") || "[]";
+      const cats = JSON.parse(storedCats);
+      const newCat = {
         name: newCatName,
         slug: newCatSlug,
         image: newCatImage || "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?q=80&w=400",
-      });
+      };
+      localStorage.setItem("aurora-categories", JSON.stringify([...cats, newCat]));
       alert("Category created successfully!");
       setNewCatName("");
       setNewCatSlug("");
       setNewCatImage("");
     } catch (err) {
-      alert("Could not add category to database.");
+      alert("Could not add category.");
     }
   };
 
   const handleStatusChange = async (orderId: string, status: string) => {
     try {
-      await updateOrderStatus({ id: orderId as any, status });
+      updateLocalOrderStatus(orderId, status);
     } catch (err) {
-      alert("Could not update status on Convex server.");
+      alert("Could not update status.");
     }
   };
 
@@ -159,7 +164,7 @@ export const Admin: React.FC = () => {
   }
 
   // Calculate mock or real orders metrics
-  const orders = convexOrders || [];
+  const orders = localOrders || [];
   const totalRevenue = orders.reduce((sum: number, o: any) => sum + o.total, 0);
 
   return (
@@ -221,13 +226,13 @@ export const Admin: React.FC = () => {
                   </thead>
                   <tbody>
                     {orders.slice(0, 5).map((o: any) => (
-                      <tr key={o._id}>
+                      <tr key={o.orderNumber}>
                         <td>#{o.orderNumber}</td>
-                        <td>{o.customerName}</td>
-                        <td>{o.customerEmail}</td>
+                        <td>{o.customerName || "Preferred Client"}</td>
+                        <td>{o.customerEmail || "N/A"}</td>
                         <td>₦{o.total.toLocaleString()}</td>
                         <td>
-                          <span className={`${styles.statusLabel} ${styles[o.status]}`}>
+                          <span className={`${styles.statusLabel} ${styles[o.status] || ""}`}>
                             {o.status}
                           </span>
                         </td>
@@ -344,18 +349,19 @@ export const Admin: React.FC = () => {
             ) : (
               <div className={styles.orderCardsGrid}>
                 {orders.map((o: any) => (
-                  <div key={o._id} className={`${styles.orderCard} glass-panel`}>
+                  <div key={o.orderNumber} className={`${styles.orderCard} glass-panel`}>
                     <div className={styles.orderCardHeader}>
                       <div>
                         <h4>#{o.orderNumber}</h4>
-                        <p>{new Date(o.createdAt).toLocaleString()}</p>
+                        <p>{o.date || "Just now"}</p>
                       </div>
                       
                       <select
                         value={o.status}
-                        onChange={(e) => handleStatusChange(o._id, e.target.value)}
+                        onChange={(e) => handleStatusChange(o.orderNumber, e.target.value)}
                         className={styles.statusSelect}
                       >
+                        <option value="WhatsApp Verification">WhatsApp Verification</option>
                         <option value="pending">Pending</option>
                         <option value="paid">Paid</option>
                         <option value="shipped">Shipped</option>
@@ -364,20 +370,17 @@ export const Admin: React.FC = () => {
                     </div>
 
                     <div className={styles.orderCardDetails}>
-                      <p><strong>Customer:</strong> {o.customerName}</p>
-                      <p><strong>Phone:</strong> {o.customerPhone}</p>
-                      <p><strong>Email:</strong> {o.customerEmail}</p>
-                      <p><strong>Address:</strong> {o.deliveryAddress}</p>
+                      <p><strong>Customer:</strong> {o.customerName || "Preferred Client"}</p>
+                      <p><strong>Phone:</strong> {o.customerPhone || "N/A"}</p>
+                      <p><strong>Email:</strong> {o.customerEmail || "N/A"}</p>
+                      <p><strong>Address:</strong> {o.deliveryAddress || "N/A"}</p>
                     </div>
 
                     <div className={styles.orderItemsList}>
                       <p className={styles.itemsLabel}>ITEMS ORDERED:</p>
-                      {o.items.map((item: any, idx: number) => (
-                        <div key={idx} className={styles.orderItemRow}>
-                          <span>{item.name} x{item.quantity}</span>
-                          <span>₦{(item.price * item.quantity).toLocaleString()}</span>
-                        </div>
-                      ))}
+                      <div className={styles.orderItemRow}>
+                        <span style={{ fontSize: "13px", lineHeight: "1.4" }}>{o.items}</span>
+                      </div>
                     </div>
 
                     <div className={styles.orderCardTotal}>

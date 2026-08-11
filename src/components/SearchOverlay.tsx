@@ -2,8 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import styles from "./SearchOverlay.module.css";
 import { X, Search } from "lucide-react";
 import { Link } from "react-router-dom";
-import { useQuery } from "convex/react";
-import { api } from "../../convex/_generated/api";
+import { useProductsList } from "../hooks/useProducts";
 
 interface SearchOverlayProps {
   isOpen: boolean;
@@ -14,8 +13,8 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, onClose })
   const [queryStr, setQueryStr] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   
-  // Fetch all products from Convex for instant search
-  const products = useQuery(api.products.list, {}) as any;
+  // Fetch all products from local hook for instant search
+  const { data: products } = useProductsList();
 
   useEffect(() => {
     if (isOpen) {

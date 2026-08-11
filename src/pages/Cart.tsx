@@ -3,8 +3,6 @@ import styles from "./Cart.module.css";
 import { useCartStore } from "../store/useCartStore";
 import { Trash2, ShoppingBag, ArrowRight, ClipboardCheck } from "lucide-react";
 import { Link } from "react-router-dom";
-import { useMutation } from "convex/react";
-import { api } from "../../convex/_generated/api";
 
 export const Cart: React.FC = () => {
   const { 
@@ -16,7 +14,6 @@ export const Cart: React.FC = () => {
     setClientProfile, 
     addLocalOrder 
   } = useCartStore();
-  const saveOrder = useMutation(api.orders.create);
 
   // Form States pre-filled from clientProfile
   const [name, setName] = useState(clientProfile?.name || "");
@@ -36,14 +33,6 @@ export const Cart: React.FC = () => {
     // 1. Generate Order ID
     const orderNumber = "AUR-" + Math.floor(10000 + Math.random() * 90000);
 
-    // Prepare items array for DB
-    const dbItems = cart.map((item) => ({
-      productId: item.id as any,
-      name: item.name,
-      price: item.price,
-      quantity: item.quantity,
-      image: item.image,
-    }));
 
     // 2. Update saved profile details in LocalStorage
     setClientProfile({
@@ -61,23 +50,12 @@ export const Cart: React.FC = () => {
       items: itemsDescription,
       total: subtotal,
       status: "WhatsApp Verification",
+      customerName: name,
+      customerPhone: phone,
+      customerEmail: email,
+      deliveryAddress: address,
     });
 
-    try {
-      // 3. Save Order to Convex Database (if configured, otherwise it will try/catch fail gracefully)
-      await saveOrder({
-        orderNumber,
-        customerName: name,
-        customerPhone: phone,
-        customerEmail: email,
-        deliveryAddress: address,
-        items: dbItems,
-        total: subtotal,
-        status: "pending",
-      });
-    } catch (err) {
-      console.warn("Could not save order log to Convex database. Proceeding directly to WhatsApp checkout.", err);
-    }
 
     // 3. Compile WhatsApp Text Message
     const whatsappNumber = import.meta.env.VITE_WHATSAPP_NUMBER || "2348000000000"; // Placeholder Nigerian number to be updated later

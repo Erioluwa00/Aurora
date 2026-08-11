@@ -26,6 +26,10 @@ export interface LocalOrder {
   items: string;
   total: number;
   status: string;
+  customerName?: string;
+  customerPhone?: string;
+  customerEmail?: string;
+  deliveryAddress?: string;
 }
 
 export interface ClientProfile {
@@ -50,6 +54,7 @@ interface CartStore {
   isInWishlist: (id: string) => boolean;
   setClientProfile: (profile: ClientProfile) => void;
   addLocalOrder: (order: LocalOrder) => void;
+  updateLocalOrderStatus: (orderNumber: string, status: string) => void;
 }
 
 export const useCartStore = create<CartStore>()(
@@ -124,6 +129,13 @@ export const useCartStore = create<CartStore>()(
       setClientProfile: (profile) => set({ clientProfile: profile }),
 
       addLocalOrder: (order) => set({ localOrders: [order, ...get().localOrders] }),
+
+      updateLocalOrderStatus: (orderNumber, status) =>
+        set({
+          localOrders: get().localOrders.map((order) =>
+            order.orderNumber === orderNumber ? { ...order, status } : order
+          ),
+        }),
     }),
     {
       name: "aurora-cart-storage",

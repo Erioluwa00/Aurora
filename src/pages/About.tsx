@@ -31,7 +31,7 @@ export const About: React.FC = () => {
             <div className={styles.chapterImgCol}>
               <div className={styles.chapterImgWrapper}>
                 <img
-                  src="https://i.pinimg.com/736x/e9/64/37/e96437871e84aaef8c51c0c031061068.jpg"
+                  src="https://ir.ozone.ru/s3/multimedia-1-n/8465762327.jpg"
                   alt="Maison workroom and goldsmith bench"
                   className={styles.chapterImg}
                 />

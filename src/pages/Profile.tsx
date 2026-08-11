@@ -1,8 +1,6 @@
 import React, { useState } from "react";
 import { User, MapPin, ClipboardList, ShieldAlert, Phone, Mail, Edit3, Save } from "lucide-react";
 import { useCartStore } from "../store/useCartStore";
-import { useQuery } from "convex/react";
-import { api } from "../../convex/_generated/api";
 
 export const Profile: React.FC = () => {
   const { clientProfile, setClientProfile, localOrders } = useCartStore();
@@ -13,65 +11,25 @@ export const Profile: React.FC = () => {
   const [email, setEmail] = useState(clientProfile?.email || "");
   const [address, setAddress] = useState(clientProfile?.address || "");
 
-  // Fetch orders from Convex if customerPhone exists and Convex is configured
-  const dbOrders = useQuery(
-    api.orders.listByPhone,
-    phone ? { customerPhone: phone } : "skip" as any
-  );
-
   const handleSave = () => {
     setClientProfile({ name, phone, email, address });
     setEditing(false);
   };
 
-  // Combine live database orders and local orders fallback (avoiding duplicates by orderNumber)
+  // Get local orders from the client store
   const getCombinedOrders = () => {
     const combined: any[] = [];
-    const seenNumbers = new Set();
-
-    // 1. Add database orders if they loaded
-    if (dbOrders && Array.isArray(dbOrders)) {
-      dbOrders.forEach((order) => {
-        const itemsText = order.items.map((i: any) => `${i.name} x${i.quantity}`).join(", ");
-        combined.push({
-          id: order.orderNumber,
-          date: new Date(order.createdAt).toLocaleDateString("en-US", {
-            month: "short",
-            day: "numeric",
-            year: "numeric",
-          }),
-          items: itemsText,
-          total: order.total,
-          status: order.status === "pending" 
-            ? "WhatsApp Verification" 
-            : order.status === "paid" 
-            ? "Paid & Verifying" 
-            : order.status === "shipped" 
-            ? "Shipped" 
-            : order.status === "cancelled" 
-            ? "Cancelled" 
-            : order.status,
-        });
-        seenNumbers.add(order.orderNumber);
-      });
-    }
-
-    // 2. Add local orders if not already in the list
     if (localOrders && Array.isArray(localOrders)) {
       localOrders.forEach((order) => {
-        if (!seenNumbers.has(order.orderNumber)) {
-          combined.push({
-            id: order.orderNumber,
-            date: order.date,
-            items: order.items,
-            total: order.total,
-            status: order.status,
-          });
-          seenNumbers.add(order.orderNumber);
-        }
+        combined.push({
+          id: order.orderNumber,
+          date: order.date,
+          items: order.items,
+          total: order.total,
+          status: order.status,
+        });
       });
     }
-
     return combined;
   };
 
@@ -254,7 +212,7 @@ export const Profile: React.FC = () => {
             <div style={{ display: "flex", gap: "12px", background: "rgba(212, 175, 55, 0.05)", border: "1px solid var(--border-gold)", padding: "24px", marginTop: "32px" }}>
               <ShieldAlert size={20} color="var(--gold)" style={{ flexShrink: 0 }} />
               <p style={{ fontSize: "13px", color: "var(--text-secondary)", lineHeight: "1.6", margin: 0 }}>
-                Orders marked as <strong>WhatsApp Verification</strong> or <strong>pending</strong> require confirming payment and logistics details. Your order history automatically retrieves purchases matching your phone number when you connect to a live Convex backend.
+                Orders marked as <strong>WhatsApp Verification</strong> require confirming payment and logistics details. Your order history is saved locally in this browser.
               </p>
             </div>
           </div>
